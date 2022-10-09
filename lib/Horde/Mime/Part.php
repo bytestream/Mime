@@ -2500,7 +2500,7 @@ implements ArrayAccess, Countable, RecursiveIterator, Serializable
      */
     public function clearContentTypeParameter($label)
     {
-        $this->setContentTypeParam($label, null);
+        $this->setContentTypeParameter($label, null);
     }
 
     /**
