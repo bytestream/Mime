@@ -178,7 +178,7 @@ implements ArrayAccess, Horde_Mime_Headers_Extension_Mime, Serializable
             ++$pre_len;
         }
 
-        if (($pre_len + strlen($string)) > 75) {
+        if ($name != 'boundary' && ($pre_len + strlen($string)) > 75) {
             /* Account for continuation '*'. */
             ++$pre_len;
             $wrap = true;
