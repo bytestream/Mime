@@ -618,6 +618,46 @@ Mike', $body);
         $this->assertEquals('quoted-printable', $headers->getHeader('Content-Transfer-Encoding'));
     }
 
+    /**
+     * SMTP servers without BINARYMIME support refuse lines with more than 998
+     * characters, and an attached message must not be changed.
+     */
+    public function testAttachedMessageWithLongLineIsSentUnchanged()
+    {
+        $message = "Subject: Attached\r\n\r\n" . str_repeat('a', 999) . "\r\nEnd\r\n";
+
+        $attachment = new Horde_Mime_Part();
+        $attachment->setType('message/rfc822');
+        $attachment->setName('attached.eml');
+        $attachment->setDisposition('attachment');
+        $attachment->setContents($message);
+
+        $mail = new Horde_Mime_Mail(array(
+            'Subject' => 'My Subject',
+            'body' => 'This is the body',
+            'To' => 'recipient@example.com',
+            'From' => 'sender@example.com'
+        ));
+        $mail->addMimePart($attachment);
+
+        $dummy = new Horde_Mail_Transport_Mock(array(
+            'preSendCallback' => function ($mailer, $recipients, $headers, $body) {
+                if (preg_match('/[^\r\n]{999}/', stream_get_contents($body, -1, 0))) {
+                    throw new InvalidArgumentException('Server does not support binary message data.');
+                }
+            }
+        ));
+        $mail->send($dummy);
+
+        $sent = Horde_Mime_Part::parseMessage(
+            $dummy->sentMessages[0]['header_text'] . "\n\n" . $dummy->sentMessages[0]['body']
+        );
+        $part = $sent->getPart('2');
+        $this->assertSame('application/octet-stream', $part->getType());
+        $this->assertSame('attached.eml', $part->getName());
+        $this->assertSame($message, $part->getContents());
+    }
+
     private function replaceNewLines(array &$array): array
     {
         array_walk_recursive(
