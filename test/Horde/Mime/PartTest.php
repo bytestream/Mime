@@ -678,6 +678,34 @@ C
         );
     }
 
+    public function testBoundaryWithinLineIsIgnored()
+    {
+        $msg = "MIME-Version: 1.0\r\n" .
+            "Content-Type: multipart/mixed; boundary=\"foo\"\r\n\r\n" .
+            "Preamble --foo\r\n" .
+            "--foo\r\nContent-Type: text/plain\r\n\r\n" .
+            "Text --foo\r\nText --foo--\r\n" .
+            "--foo\r\nContent-Type: text/html\r\n\r\n" .
+            "HTML\r\n" .
+            "--foo--\r\n";
+
+        $part = Horde_Mime_Part::parseMessage($msg);
+
+        $this->assertCount(2, $part);
+        $this->assertEquals(
+            "Text --foo\nText --foo--",
+            $part[1]->getContents()
+        );
+        $this->assertEquals(
+            'HTML',
+            $part[2]->getContents()
+        );
+        $this->assertEquals(
+            'HTML',
+            Horde_Mime_Part::getRawPartText($msg, 'body', '2')
+        );
+    }
+
     /**
      * @dataProvider setCharsetProvider
      */
