@@ -1038,4 +1038,38 @@ Test.
         Horde_Mime_Part::$defaultCharset =
             Horde_Mime_Headers::$defaultCharset = 'us-ascii';
     }
+
+    public function testClearContentTypeParameter()
+    {
+        $part = new Horde_Mime_Part();
+        $part->setType('text/plain');
+        $part->setContentTypeParameter('foo', 'bar');
+        $part->clearContentTypeParameter('foo');
+
+        $this->assertNull($part->getContentTypeParameter('foo'));
+    }
+
+    public function testIsAttachmentWithoutName()
+    {
+        $part = new Horde_Mime_Part();
+        $part->setType('application/pdf');
+
+        $errors = array();
+        set_error_handler(function ($errno, $errstr) use (&$errors) {
+            $errors[] = $errstr;
+            return true;
+        });
+        try {
+            $isAttachment = $part->isAttachment();
+        } finally {
+            restore_error_handler();
+        }
+
+        $this->assertSame(array(), $errors);
+        $this->assertFalse($isAttachment);
+
+        $part->setName('test.pdf');
+
+        $this->assertTrue($part->isAttachment());
+    }
 }
