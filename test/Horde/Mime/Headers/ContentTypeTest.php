@@ -368,4 +368,18 @@ extends \PHPUnit\Framework\TestCase
         );
     }
 
+    public function testLongBoundaryIsNotSplit()
+    {
+        $boundary = str_repeat('a', 70);
+        $ob = new Horde_Mime_Headers_ContentParam_ContentType(
+            'Content-Type',
+            'multipart/mixed'
+        );
+        $ob['boundary'] = $boundary;
+
+        $this->assertStringContainsString(
+            'boundary=' . $boundary,
+            implode('', $ob->sendEncode())
+        );
+    }
 }
