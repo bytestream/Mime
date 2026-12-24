@@ -2164,7 +2164,9 @@ implements ArrayAccess, Countable, RecursiveIterator, Serializable
             }
 
             if (isset($out[$i])) {
-                $out[$i]['length'] = $pos - $out[$i]['start'] - 1;
+                /* The line break before the boundary isn't part of the text. */
+                $eol_len = ($text[$pos - 2] == "\r") ? 2 : 1;
+                $out[$i]['length'] = $pos - $out[$i]['start'] - $eol_len;
             }
 
             if (!is_null($end) && ($end == $i)) {
