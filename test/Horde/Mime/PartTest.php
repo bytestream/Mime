@@ -561,6 +561,21 @@ C
         );
     }
 
+    public function testParseMessageRfc822NestingLimit()
+    {
+        /* message/rfc822 chains must not reset the nesting counter on
+         * each hop. */
+        $msg = "Subject: innermost\r\n\r\nhi\r\n";
+        for ($i = 0; $i < 300; $i++) {
+            $msg = "MIME-Version: 1.0\r\nContent-Type: message/rfc822\r\n\r\n" . $msg;
+        }
+
+        $this->assertLessThanOrEqual(
+            Horde_Mime_Part::NESTING_LIMIT,
+            iterator_count(Horde_Mime_Part::parseMessage($msg)->partIterator())
+        );
+    }
+
     public function testBug12161()
     {
         $msg = file_get_contents(__DIR__ . '/fixtures/sample_msg2.txt');
