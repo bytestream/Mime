@@ -765,4 +765,8 @@ class Horde_Mime_HeadersTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals($hdrs->getValue('Date'), 'Sat, 22 May 2016 01:41:04 +0000');
     }
 
+    public function testStaticCallOfDeprecatedMethod()
+    {
+        $this->assertStringStartsWith('Horde Application Framework', Horde_Mime_Headers::getUserAgent());
+    }
 }
